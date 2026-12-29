@@ -2,8 +2,8 @@
 name: Build Flex Client
 
 on:
-  push:
   workflow_dispatch:
+  push:
 
 jobs:
   build:
@@ -13,32 +13,55 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check and locate ZIP
+        run: |
+          echo "Repository files:"
+          find . -maxdepth 4 -type f
+
+          ZIP=$(find . -type f -name "flex-client-glass-entity-ui-animated-api-fix.zip" | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: ZIP not found."
+            echo "Upload flex-client-glass-entity-ui-animated-api-fix.zip to your repository."
+            exit 1
+          fi
+
+          echo "Found ZIP: $ZIP"
+          echo "ZIP_PATH=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p extracted
+          unzip -o "$ZIP_PATH" -d extracted
+          echo "Extracted files:"
+          find extracted -maxdepth 4 -type f
+
+      - name: Locate Gradle project
+        run: |
+          GRADLEW=$(find extracted -type f -name gradlew | head -n 1)
+
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew not found."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
 
-      - name: Extract Flex Client
-        run: |
-          unzip flex-client-glass-entity-ui-animated-api-fix.zip -d extracted
-
-      - name: Find Gradle project
-        run: |
-          GRADLEW=$(find extracted -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found inside ZIP"
-            exit 1
-          fi
-          echo "PROJECT_DIR=$(dirname "$GRADLEW")" >> "$GITHUB_ENV"
-
-      - name: Build
+      - name: Build Flex Client
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew build --no-daemon
 
-      - name: Upload JAR
+      - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
           name: Flex-Client
