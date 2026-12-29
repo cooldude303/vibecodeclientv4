@@ -30,7 +30,7 @@ public final class NpcAssist extends Module {
 
 	public void tick(Minecraft client) {
 		if (!isEnabled() || client.player == null || client.level == null
-				|| client.gui.screen() != null || !client.hasSingleplayerServer()) {
+				{
 			return;
 		}
 
