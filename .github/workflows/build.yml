@@ -1,12 +1,11 @@
-
+```yaml
 name: Build Flex Client
 
 on:
-  push:
   workflow_dispatch:
-
-permissions:
-  contents: read
+  push:
+    branches:
+      - main
 
 jobs:
   build:
@@ -20,44 +19,18 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: 21
 
-      - name: Extract project ZIP
-        run: |
-          ZIP="flex-client-glass-entity-ui-animated-api-fix.zip"
-
-          if [ ! -f "$ZIP" ]; then
-            echo "ZIP not found: $ZIP"
-            echo "Files in repository:"
-            ls -lah
-            exit 1
-          fi
-
-          mkdir -p extracted
-          unzip -o "$ZIP" -d extracted
-
-      - name: Locate Gradle project
-        run: |
-          GRADLEW=$(find extracted -type f -name gradlew | head -n 1)
-
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found."
-            find extracted -maxdepth 4 -type f
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$(dirname "$GRADLEW")" >> "$GITHUB_ENV"
+      - name: Grant permissions
+        run: chmod +x gradlew
 
       - name: Build JAR
-        run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew build --no-daemon
+        run: ./gradlew build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Flex-Client-JAR
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          name: flex-client
+          path: build/libs/*.jar
           if-no-files-found: error
-          retention-days: 14
+```
