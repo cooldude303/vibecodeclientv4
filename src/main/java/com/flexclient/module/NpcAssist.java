@@ -28,11 +28,6 @@ public final class NpcAssist extends Module {
 		return true;
 	}
 
-	public void tick(Minecraft client) {
-		if (!isEnabled() || client.player == null || client.level == null
-				|| client.gui.screen() != null || !client.hasSingleplayerServer()) {
-			return;
-		}
 
 		if (!(client.hitResult instanceof EntityHitResult hit)) return;
 		Entity target = hit.getEntity();
