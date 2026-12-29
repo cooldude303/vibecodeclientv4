@@ -55,7 +55,7 @@ public final class AimAssist extends Module {
 	public boolean hasSettings() { return true; }
 
 	public void tick(Minecraft client) {
-		if (!isEnabled() || client.player == null || client.level == null
+		if (!isEnabled() || client.player == null || client.level == null)
 				{
 			reset();
 			return;
