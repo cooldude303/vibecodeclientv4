@@ -22,7 +22,7 @@ public abstract class PlayerHitboxMixin {
 		if (!(self instanceof LivingEntity entity)) return;
 
 		Minecraft client = Minecraft.getInstance();
-		if (!Modules.HITBOX.isEnabled() || client.player == null || entity == client.player
+		if (!Modules.HITBOX.isEnabled() || client.player == null || entity == client.player) {
 				return;
 
 		if (!Modules.HITBOX.targets.allows(entity, client.player)) return;
