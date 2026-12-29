@@ -13,6 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import com.flexclient.FlexClient;
 import com.flexclient.module.AimAssist;
 import com.flexclient.module.Highlighter;
+import com.flexclient.module.FallAlert;
 import com.flexclient.module.EntitySelection;
 import com.flexclient.module.Hitbox;
 import com.flexclient.module.Module;
@@ -55,6 +56,8 @@ public final class Config {
 				} else if (module instanceof Hitbox hitbox) {
 					if (json.has("size")) hitbox.size = clamp(json.get("size").getAsDouble(), Hitbox.MIN_SIZE, Hitbox.MAX_SIZE);
 					loadTargets(json, hitbox.targets);
+				} else if (module instanceof FallAlert fall) {
+					if (json.has("minimumDistance")) fall.minimumDistance = (float) clamp(json.get("minimumDistance").getAsDouble(), FallAlert.MIN_DISTANCE, FallAlert.MAX_DISTANCE);
 				} else if (module instanceof NpcAssist npc) {
 					if (json.has("range")) npc.range = clamp(json.get("range").getAsDouble(), NpcAssist.MIN_RANGE, NpcAssist.MAX_RANGE);
 					if (json.has("chargeThreshold")) npc.chargeThreshold = (float) clamp(json.get("chargeThreshold").getAsDouble(), NpcAssist.MIN_CHARGE, NpcAssist.MAX_CHARGE);
@@ -111,6 +114,8 @@ public final class Config {
 			} else if (module instanceof Hitbox hitbox) {
 				json.addProperty("size", hitbox.size);
 				saveTargets(json, hitbox.targets);
+			} else if (module instanceof FallAlert fall) {
+				json.addProperty("minimumDistance", fall.minimumDistance);
 			} else if (module instanceof NpcAssist npc) {
 				json.addProperty("range", npc.range);
 				json.addProperty("chargeThreshold", npc.chargeThreshold);

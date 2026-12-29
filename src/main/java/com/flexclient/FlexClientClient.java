@@ -3,6 +3,7 @@ package com.flexclient;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -31,6 +32,7 @@ public class FlexClientClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Modules.AIM_ASSIST.tick(client);
 			Modules.NPC_ASSIST.tick(client);
+			Modules.FALL_ALERT.tick(client);
 			while (openMenuKey.consumeClick()) {
 				if (client.gui.screen() == null) {
 					client.gui.setScreen(new ClickGuiScreen());
@@ -41,5 +43,15 @@ public class FlexClientClient implements ClientModInitializer {
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> HighlighterRenderer.drawTracers());
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, FlexClient.id("highlighter_counter"),
 				(graphics, deltaTracker) -> HighlighterRenderer.drawCounter(graphics));
+		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, FlexClient.id("fall_alert"),
+				(graphics, deltaTracker) -> {
+					Minecraft client = Minecraft.getInstance();
+					if (Modules.FALL_ALERT.shouldWarn()) {
+						String warning = "FALL WARNING";
+						int x = (client.getWindow().getGuiScaledWidth() - client.font.width(warning)) / 2;
+						graphics.fill(x - 6, 8, x + client.font.width(warning) + 6, 24, 0xCC541C1C);
+						graphics.text(client.font, warning, x, 12, 0xFFFFDADA, false);
+					}
+				});
 	}
 }

@@ -16,6 +16,7 @@ import com.flexclient.FlexClientClient;
 import com.flexclient.config.Config;
 import com.flexclient.module.AimAssist;
 import com.flexclient.module.Highlighter;
+import com.flexclient.module.FallAlert;
 import com.flexclient.module.EntitySelection;
 import com.flexclient.module.Hitbox;
 import com.flexclient.module.Module;
@@ -80,6 +81,7 @@ public class ClickGuiScreen extends Screen {
 		if (selected instanceof AimAssist) return 420;
 		if (selected instanceof NpcAssist) return 350;
 		if (selected instanceof Hitbox) return 270;
+		if (selected instanceof FallAlert) return 190;
 		return 250;
 	}
 
@@ -259,6 +261,14 @@ public class ClickGuiScreen extends Screen {
 			return;
 		}
 
+		if (selected instanceof FallAlert fall) {
+			graphics.text(font, "MINIMUM FALL DISTANCE", x + PADDING, y + 52, MUTED, false);
+			doubleSlider(graphics, 9, fall.minimumDistance, FallAlert.MIN_DISTANCE, FallAlert.MAX_DISTANCE,
+					String.format(Locale.ROOT, "%.1f blocks", fall.minimumDistance));
+			graphics.text(font, "Displays a warning while you are falling.", x + PADDING, y + 100, TEXT, false);
+			return;
+		}
+
 		if (selected instanceof Highlighter h) {
 			for (int i = 0; i < PRESETS.length; i++) {
 				int sx = swatchX(i);
@@ -356,6 +366,7 @@ public class ClickGuiScreen extends Screen {
 			case 5 -> top() + 158;
 			case 7 -> top() + 204;
 			case 8 -> top() + 74;
+			case 9 -> top() + 68;
 			default -> top() + 114;
 		};
 		int trackWidth = WIDTH - 2 * PADDING;
@@ -512,6 +523,15 @@ public class ClickGuiScreen extends Screen {
 			return false;
 		}
 
+		if (selected instanceof FallAlert) {
+			if (inside(mx, my, x + PADDING, y + 64, WIDTH - 2 * PADDING, 16)) {
+				dragging = 9;
+				drag(mx);
+				return true;
+			}
+			return false;
+		}
+
 		if (selected instanceof Highlighter h) {
 			if (inside(mx, my, x + PADDING, y + 160, WIDTH - 2 * PADDING, 20)) {
 				h.tracers = !h.tracers;
@@ -625,6 +645,11 @@ public class ClickGuiScreen extends Screen {
 			if (dragging == 5) aim.range = AimAssist.MIN_RANGE + value * (AimAssist.MAX_RANGE - AimAssist.MIN_RANGE);
 			else if (dragging == 6) aim.speed = AimAssist.MIN_SPEED + value * (AimAssist.MAX_SPEED - AimAssist.MIN_SPEED);
 			else if (dragging == 7) aim.fov = AimAssist.MIN_FOV + value * (AimAssist.MAX_FOV - AimAssist.MIN_FOV);
+			return;
+		}
+
+		if (selected instanceof FallAlert fall && dragging == 9) {
+			fall.minimumDistance = FallAlert.MIN_DISTANCE + value * (FallAlert.MAX_DISTANCE - FallAlert.MIN_DISTANCE);
 			return;
 		}
 

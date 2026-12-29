@@ -22,8 +22,8 @@ public abstract class PlayerHitboxMixin {
 		if (!(self instanceof LivingEntity entity)) return;
 
 		Minecraft client = Minecraft.getInstance();
-		if (!Modules.HITBOX.isEnabled() || client.player == null || entity == client.player)
-				return;
+		if (!Modules.HITBOX.isEnabled() || client.player == null || entity == client.player
+				|| !client.hasSingleplayerServer()) return;
 
 		if (!Modules.HITBOX.targets.allows(entity, client.player)) return;
 		double scale = Math.max(Hitbox.MIN_SIZE,

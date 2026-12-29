@@ -8,8 +8,9 @@ public final class Modules {
 	public static final NpcAssist NPC_ASSIST = new NpcAssist();
 	public static final AimAssist AIM_ASSIST = new AimAssist();
 	public static final Hitbox HITBOX = new Hitbox();
+	public static final FallAlert FALL_ALERT = new FallAlert();
 
-	public static final List<Module> ALL = List.of(HIGHLIGHTER, NPC_ASSIST, AIM_ASSIST, HITBOX);
+	public static final List<Module> ALL = List.of(HIGHLIGHTER, NPC_ASSIST, AIM_ASSIST, HITBOX, FALL_ALERT);
 
 	private Modules() {
 	}
