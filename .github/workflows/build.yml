@@ -1,3 +1,4 @@
+
 name: Build Flex Client
 
 on:
@@ -12,24 +13,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Find and extract project ZIP
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Extract Flex Client
         run: |
-          mkdir -p extracted
-          ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
-
-          if [ -z "$ZIP" ]; then
-            echo "No ZIP file found in repository root."
-            exit 1
-          fi
-
-          echo "Using: $ZIP"
-          unzip "$ZIP" -d extracted
+          unzip flex-client-glass-entity-ui-animated-api-fix.zip -d extracted
 
       - name: Find Gradle project
         run: |
           GRADLEW=$(find extracted -name gradlew -type f | head -n 1)
           if [ -z "$GRADLEW" ]; then
-            echo "gradlew not found."
+            echo "ERROR: gradlew not found inside ZIP"
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$GRADLEW")" >> "$GITHUB_ENV"
@@ -38,7 +36,6 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew
-          sed -i 's/0x100FFFFFF/0x10FFFFFF/g' src/main/java/com/flexclient/gui/ClickGuiScreen.java
           ./gradlew build --no-daemon
 
       - name: Upload JAR
@@ -46,3 +43,4 @@ jobs:
         with:
           name: Flex-Client
           path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          if-no-files-found: error
